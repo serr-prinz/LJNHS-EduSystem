@@ -1,3 +1,4 @@
+// @vitest-environment jsdom
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest'
 import { parseTokenClaims, sessionValid, login, restoreSession, signOut, roleOf } from './session.js'
 
