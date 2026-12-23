@@ -9,6 +9,7 @@ import { StudentsView } from '@/components/StudentsView'
 import { TeachersView } from '@/components/TeachersView'
 import { ClassesView } from '@/components/ClassesView'
 import { ProfileView } from '@/components/ProfileView'
+import { SettingsView } from '@/components/SettingsView'
 
 export function Shell({ user, onSignOut }) {
   const [view, setView] = useState('dashboard')
@@ -112,12 +113,7 @@ export function Shell({ user, onSignOut }) {
           </section>
         )}
         {view === 'profile' && <ProfileView user={user} />}
-        {view === 'settings' && (
-          <section className="view">
-            <h2>Settings</h2>
-            <p className="muted">Theme and sound settings coming next.</p>
-          </section>
-        )}
+        {view === 'settings' && <SettingsView />}
       </main>
     </div>
   )
