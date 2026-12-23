@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react';
 import { apiPost } from '@/lib/api';
 import { roleOf } from '@/lib/session';
 import { buildChanges, labelFor } from '@/lib/metrics';
+import { gradeLabel, gradeOrder } from '@/lib/directory';
 import { GlassButton } from '@/components/liquid-glass/glass-button';
 import { GlassCard } from '@/components/liquid-glass/glass-card';
 import { toast } from '@/components/liquid-glass/glass-toast';
@@ -10,17 +11,6 @@ import { toast } from '@/components/liquid-glass/glass-toast';
 const ENROLMENT_KEYS = ['enrollee', 'transferredIn', 'transferredOut', 'balikAral', 'repeaters', 'retained', 'sardos'];
 const PERSONNEL_KEYS = ['teachers', 'nonTeaching', 'staff'];
 const ALL_KEYS = [...ENROLMENT_KEYS, ...PERSONNEL_KEYS];
-
-function gradeOrder(grade) {
-  const digits = String(grade).replace(/[^0-9.]/g, '');
-  if (digits === '') return 99;
-  const n = Number(digits);
-  return Number.isFinite(n) ? n : 99;
-}
-
-function gradeLabel(grade) {
-  return /^grade/i.test(String(grade)) ? String(grade) : `Grade ${grade}`;
-}
 
 // Sections arrive with gradeLevel/maleStudentCount/femaleStudentCount fields; dedupe
 // grade+section case-insensitively (Math.max merge, advisers unioned) then sum per grade.
@@ -71,11 +61,10 @@ function formatDate(value) {
   return Number.isNaN(d.getTime()) ? String(value ?? '') : d.toLocaleString();
 }
 
-export function DashboardView({ user }) {
+export function DashboardView({ user, sections = [], refreshDirectory }) {
   const isAdmin = roleOf(user).isAdminLevel;
   const [metrics, setMetrics] = useState({});
   const [updates, setUpdates] = useState([]);
-  const [sections, setSections] = useState([]);
   const [editValues, setEditValues] = useState(isAdmin ? {} : null);
   const [baseline, setBaseline] = useState({});
   const [saving, setSaving] = useState(false);
@@ -97,12 +86,6 @@ export function DashboardView({ user }) {
           setEditValues(Object.fromEntries(ALL_KEYS.map((k) => [k, String(m[k] ?? 0)])));
         }
         setUpdates(data.updates || []);
-        const dir = await apiPost({
-          action: 'directory',
-          token: localStorage.getItem('edusystem_token') ?? undefined,
-        });
-        if (cancelled) return;
-        setSections(dir.dashboard?.sections || []);
       } catch (err) {
         if (!cancelled) setError(err.message || 'Could not load the dashboard.');
       }
@@ -138,6 +121,7 @@ export function DashboardView({ user }) {
       setMetrics(clamped);
       setBaseline(clamped);
       setEditValues((prev) => Object.fromEntries(Object.entries(prev).map(([k, v]) => [k, String(clamped[k])])));
+      refreshDirectory?.();
     } catch (err) {
       toast(err.message || 'Could not save metrics.');
     } finally {

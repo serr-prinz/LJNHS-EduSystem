@@ -1,15 +1,34 @@
-import { useState } from 'react'
+import { useCallback, useEffect, useState } from 'react'
+import { apiPost } from '@/lib/api'
 import { roleOf, signOut } from '@/lib/session'
 import { playGlassTap } from '@/lib/sound'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { Sidebar, NAV_STUDENT_HIDDEN } from '@/components/Sidebar'
 import { DashboardView } from '@/components/DashboardView'
+import { StudentsView } from '@/components/StudentsView'
+import { TeachersView } from '@/components/TeachersView'
+import { ClassesView } from '@/components/ClassesView'
 
 export function Shell({ user, onSignOut }) {
   const [view, setView] = useState('dashboard')
   const [drawerOpen, setDrawerOpen] = useState(false)
+  const [directory, setDirectory] = useState(null)
   const roles = roleOf(user)
   const isStudent = roles.isStudent
+
+  const loadDirectory = useCallback(async () => {
+    try {
+      const token = localStorage.getItem('edusystem_token') ?? undefined
+      const dir = await apiPost({ action: 'directory', token })
+      setDirectory(dir || null)
+    } catch {
+      setDirectory(null)
+    }
+  }, [])
+
+  useEffect(() => {
+    if (!isStudent) loadDirectory()
+  }, [isStudent, loadDirectory])
 
   function showView(id) {
     if (isStudent && NAV_STUDENT_HIDDEN.includes(id)) {
@@ -57,24 +76,21 @@ export function Shell({ user, onSignOut }) {
         onSignOut={handleSignOut}
       />
       <main className="main">
-        {view === 'dashboard' && <DashboardView user={user} />}
+        {view === 'dashboard' && (
+          <DashboardView
+            user={user}
+            sections={directory?.dashboard?.sections ?? []}
+            refreshDirectory={loadDirectory}
+          />
+        )}
         {view === 'students' && (
-          <section className="view">
-            <h2>Students</h2>
-            <p className="muted">Student directory coming next.</p>
-          </section>
+          <StudentsView students={directory?.students ?? []} />
         )}
         {view === 'teachers' && (
-          <section className="view">
-            <h2>Teachers</h2>
-            <p className="muted">Teacher directory coming next.</p>
-          </section>
+          <TeachersView teachers={directory?.teachers ?? []} />
         )}
         {view === 'classes' && (
-          <section className="view">
-            <h2>Classes</h2>
-            <p className="muted">Class sections coming next.</p>
-          </section>
+          <ClassesView sections={directory?.dashboard?.sections ?? []} />
         )}
         {view === 'term-grade-result' && (
           <section className="view">

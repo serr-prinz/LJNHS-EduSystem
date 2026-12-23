@@ -43,21 +43,8 @@ function DashboardResponse(overrides = {}) {
   }
 }
 
-function DirectoryResponse(overrides = {}) {
-  return {
-    status: 'success',
-    students: [],
-    teachers: [],
-    dashboard: {
-      teacherCount: 0,
-      sections: overrides.sections ?? SECTIONS,
-    },
-  }
-}
-
-function mockApi({ dashboard = DashboardResponse(), directory = DirectoryResponse(), save } = {}) {
+function mockApi({ dashboard = DashboardResponse(), save } = {}) {
   apiPostMock.mockImplementation(({ action }) => {
-    if (action === 'directory') return Promise.resolve(directory)
     if (action === 'save_dashboard_update') return Promise.resolve(save ?? { status: 'success' })
     return Promise.resolve(dashboard)
   })
@@ -66,12 +53,12 @@ function mockApi({ dashboard = DashboardResponse(), directory = DirectoryRespons
 let container
 let root
 
-async function renderView(user) {
+async function renderView(user, props = {}) {
   container = document.createElement('div')
   document.body.appendChild(container)
   root = createRoot(container)
   await act(async () => {
-    root.render(<DashboardView user={user} />)
+    root.render(<DashboardView user={user} {...props} />)
   })
 }
 
@@ -92,17 +79,12 @@ beforeEach(() => {
 })
 
 describe('DashboardView data loading', () => {
-  it('loads dashboard_updates and directory with the session token on mount', async () => {
-    apiPostMock.mockImplementation(({ action }) =>
-      action === 'directory'
-        ? Promise.resolve(DirectoryResponse())
-        : Promise.resolve(DashboardResponse()),
-    )
+  it('loads dashboard_updates with the session token on mount', async () => {
+    apiPostMock.mockImplementation(() => Promise.resolve(DashboardResponse()))
 
     await renderView(ADMIN_USER)
 
     expect(apiPostMock).toHaveBeenCalledWith({ action: 'dashboard_updates', token: undefined })
-    expect(apiPostMock).toHaveBeenCalledWith({ action: 'directory', token: undefined })
   })
 
   it('renders 10 metric cards with grouped labels and locale formatting', async () => {
@@ -170,10 +152,11 @@ describe('DashboardView edit metrics (admin only)', () => {
     expect(input.closest('.metric-edit-card').classList.contains('has-change')).toBe(true)
   })
 
-  it('Save POSTs save_dashboard_update with clamped metrics object and changes object keyed by metric', async () => {
+  it('Save POSTs save_dashboard_update with clamped metrics object and changes object keyed by metric, then refreshes the directory', async () => {
     mockApi()
 
-    await renderView(ADMIN_USER)
+    const refreshSpy = vi.fn()
+    await renderView(ADMIN_USER, { refreshDirectory: refreshSpy })
 
     const input = container.querySelector('.metric-edit-input[data-key="enrollee"]')
     await act(async () => {
@@ -192,20 +175,21 @@ describe('DashboardView edit metrics (admin only)', () => {
     })
     await act(async () => {})
 
-    expect(apiPostMock).toHaveBeenNthCalledWith(3, {
+    expect(apiPostMock).toHaveBeenNthCalledWith(2, {
       action: 'save_dashboard_update',
       token: undefined,
       metrics: { ...METRICS, enrollee: 1250 },
       changes: { enrollee: { from: 1200, to: 1250 } },
     })
+    expect(refreshSpy).toHaveBeenCalled()
   })
 })
 
 describe('DashboardView grade level summary', () => {
-  it('renders deduped grade rows with merged advisers and max counts', async () => {
+  it('renders deduped grade rows with merged advisers and max counts from the sections prop', async () => {
     mockApi()
 
-    await renderView(ADMIN_USER)
+    await renderView(ADMIN_USER, { sections: SECTIONS })
 
     const rows = container.querySelectorAll('table.sections-table tbody tr')
     expect(rows).toHaveLength(2)
