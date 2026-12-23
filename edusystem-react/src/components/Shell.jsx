@@ -3,6 +3,7 @@ import { roleOf, signOut } from '@/lib/session'
 import { playGlassTap } from '@/lib/sound'
 import { GlassToaster } from '@/components/liquid-glass/glass-toast'
 import { Sidebar, NAV_STUDENT_HIDDEN } from '@/components/Sidebar'
+import { DashboardView } from '@/components/DashboardView'
 
 export function Shell({ user, onSignOut }) {
   const [view, setView] = useState('dashboard')
@@ -56,12 +57,7 @@ export function Shell({ user, onSignOut }) {
         onSignOut={handleSignOut}
       />
       <main className="main">
-        {view === 'dashboard' && (
-          <section className="view">
-            <h2>Dashboard</h2>
-            <p className="muted">Metrics and school updates will appear here.</p>
-          </section>
-        )}
+        {view === 'dashboard' && <DashboardView user={user} />}
         {view === 'students' && (
           <section className="view">
             <h2>Students</h2>
