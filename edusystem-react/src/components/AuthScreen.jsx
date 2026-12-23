@@ -4,7 +4,7 @@ import { apiPost } from '@/lib/api'
 import { GlassInput } from '@/components/liquid-glass/glass-input'
 import { GlassSelect } from '@/components/liquid-glass/glass-select'
 import { GlassButton } from '@/components/liquid-glass/glass-button'
-import { sweepPage } from '@/components/liquid-glass/glass-sweep'
+import { sweepPage, sweepFrom } from '@/components/liquid-glass/glass-sweep'
 import { toast } from '@/components/liquid-glass/glass-toast'
 
 const ROLE_OPTIONS = [
@@ -30,6 +30,7 @@ export function AuthScreen({ onAuthenticated }) {
 
   async function handleSubmit(e) {
     e.preventDefault()
+    const formEl = e.currentTarget
     if (busy) return
     if (!username.trim() || !password) {
       const msg = 'Enter your username and password.'
@@ -41,8 +42,12 @@ export function AuthScreen({ onAuthenticated }) {
     setMessage('')
     try {
       const user = await login({ username: username.trim(), password, role })
-      sweepPage()
-      onAuthenticated(user)
+      const work = Promise.resolve(user)
+      const from = sweepFrom(formEl, { top: window.innerHeight * 0.7 })
+      const played = sweepPage({ ...from, work, change: () => onAuthenticated(user) })
+      if (!played) {
+        work.then(() => onAuthenticated(user))
+      }
     } catch (err) {
       const msg = err.message || 'Sign-in failed. Check your username, password, and account type.'
       setMessage(msg)
@@ -65,7 +70,7 @@ export function AuthScreen({ onAuthenticated }) {
       const data = await apiPost({
         action: 'forgot_credentials',
         identifier: identifier.trim(),
-        forgotPref,
+        contactPref: forgotPref,
       })
       if (data.sent === 'sms' && data.phone && data.smsBody) {
         setForgotMessage('SMS draft ready.')

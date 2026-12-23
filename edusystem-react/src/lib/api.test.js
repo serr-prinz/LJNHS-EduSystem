@@ -77,4 +77,16 @@ describe('apiPost', () => {
 
     await expect(apiPost({ action: 'x' })).rejects.toThrow(/failed/i)
   })
+
+  it('on HTTP 200 with status error in the body throws the body message', async () => {
+    fetch.mockResolvedValue(
+      new Response(JSON.stringify({ status: 'error', message: 'Sheet is unavailable' }), {
+        status: 200,
+      }),
+    )
+
+    await expect(apiPost({ action: 'dashboard_updates', token: 't' })).rejects.toThrow(
+      'Sheet is unavailable',
+    )
+  })
 })

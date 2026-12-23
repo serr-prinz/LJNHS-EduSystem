@@ -71,13 +71,13 @@ describe('login', () => {
     })
   })
 
-  it('on failure throws the exact sign-in message', async () => {
+  it('propagates the backend failure message and stores no token', async () => {
     vi.stubGlobal('fetch', vi.fn().mockResolvedValue(
       new Response(JSON.stringify({ status: 'error', message: 'Invalid credentials' }), { status: 200 }),
     ))
 
     await expect(login({ username: 'u', password: 'p', role: 'student' })).rejects.toThrow(
-      'Sign-in failed. Check your username, password, and account type.',
+      'Invalid credentials',
     )
     expect(localStorage.getItem('edusystem_token')).toBeNull()
   })

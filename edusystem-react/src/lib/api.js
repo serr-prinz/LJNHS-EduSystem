@@ -33,5 +33,9 @@ export async function apiPost(payload) {
     throw new Error(data.message || `Request failed (HTTP ${response.status})`)
   }
 
+  if (data.status === 'error') {
+    throw new Error(data.message || 'Request failed')
+  }
+
   return data
 }
