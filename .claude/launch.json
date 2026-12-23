@@ -2,6 +2,12 @@
   "version": "0.0.1",
   "configurations": [
     {
+      "name": "edusystem-react",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev", "--prefix", "edusystem-react"],
+      "port": 5173
+    },
+    {
       "name": "ljnhs-site",
       "runtimeExecutable": "python",
       "runtimeArgs": ["-m", "http.server", "8741", "--bind", "127.0.0.1"],
