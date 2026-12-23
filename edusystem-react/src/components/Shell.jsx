@@ -10,6 +10,9 @@ import { TeachersView } from '@/components/TeachersView'
 import { ClassesView } from '@/components/ClassesView'
 import { ProfileView } from '@/components/ProfileView'
 import { SettingsView } from '@/components/SettingsView'
+import { TermGradeView } from '@/components/TermGradeView'
+import { SchoolMaterialsView } from '@/components/SchoolMaterialsView'
+import { ReportsFormsView } from '@/components/ReportsFormsView'
 
 export function Shell({ user, onSignOut }) {
   const [view, setView] = useState('dashboard')
@@ -94,24 +97,9 @@ export function Shell({ user, onSignOut }) {
         {view === 'classes' && (
           <ClassesView sections={directory?.dashboard?.sections ?? []} />
         )}
-        {view === 'term-grade-result' && (
-          <section className="view">
-            <h2>Term Grade Result</h2>
-            <p className="muted">Grade portal link coming next.</p>
-          </section>
-        )}
-        {view === 'reports-forms' && (
-          <section className="view">
-            <h2>Reports &amp; Forms</h2>
-            <p className="muted">Report templates coming next.</p>
-          </section>
-        )}
-        {view === 'school-materials' && (
-          <section className="view">
-            <h2>School Materials</h2>
-            <p className="muted">Drive materials coming next.</p>
-          </section>
-        )}
+        {view === 'term-grade-result' && <TermGradeView />}
+        {view === 'reports-forms' && <ReportsFormsView />}
+        {view === 'school-materials' && <SchoolMaterialsView />}
         {view === 'profile' && <ProfileView user={user} />}
         {view === 'settings' && <SettingsView />}
       </main>
