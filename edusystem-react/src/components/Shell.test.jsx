@@ -50,6 +50,20 @@ afterEach(() => {
   root = null
 })
 
+describe('Shell directory loading', () => {
+  it('loads the directory for a student as well', async () => {
+    await renderShell({
+      username: 'student1',
+      role: 'student',
+      roleLabel: 'student',
+      name: 'Student One',
+    })
+    expect(apiPostMock).toHaveBeenCalledWith(
+      expect.objectContaining({ action: 'directory' }),
+    )
+  })
+})
+
 describe('Shell mobile drawer', () => {
   it('menu-toggle opens the sidebar drawer and the scrim', async () => {
     await renderShell(admin)

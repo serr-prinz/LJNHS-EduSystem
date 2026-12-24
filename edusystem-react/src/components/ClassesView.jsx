@@ -49,9 +49,9 @@ export function ClassesView({ sections = [] }) {
                 <tr key={s.sectionName || i}>
                   <td>{String(s.sectionName ?? '').trim() || '—'}</td>
                   <td>{(s.adviserNames || []).join(', ') || '—'}</td>
-                  <td>{Number(s.total || 0).toLocaleString()}</td>
-                  <td>{Number(s.male || 0).toLocaleString()}</td>
-                  <td>{Number(s.female || 0).toLocaleString()}</td>
+                  <td>{Number(s.studentCount ?? 0).toLocaleString()}</td>
+                  <td>{Number(s.maleStudentCount ?? 0).toLocaleString()}</td>
+                  <td>{Number(s.femaleStudentCount ?? 0).toLocaleString()}</td>
                 </tr>
               ))}
             </tbody>

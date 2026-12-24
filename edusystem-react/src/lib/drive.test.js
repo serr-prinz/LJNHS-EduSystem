@@ -81,7 +81,7 @@ describe('downloadDriveFile', () => {
       file: { mimeType: 'text/plain', base64Data },
     });
 
-    await downloadDriveFile({ fileId: 'abc123' });
+    await downloadDriveFile({ id: 'abc123' });
 
     expect(apiPostMock).toHaveBeenCalledTimes(1);
     expect(apiPostMock).toHaveBeenCalledWith({
@@ -103,7 +103,7 @@ describe('downloadDriveFile', () => {
       file: { base64Data: btoa('x') },
     });
 
-    await downloadDriveFile({ fileId: 'f1' });
+    await downloadDriveFile({ id: 'f1' });
 
     const blob = createObjectURL.mock.calls[0][0];
     expect(blob.type).toBe('application/octet-stream');
@@ -115,7 +115,7 @@ describe('downloadDriveFile', () => {
       file: { mimeType: 'text/plain', base64Data: btoa('x') },
     });
 
-    await downloadDriveFile({ fileId: 'f2' });
+    await downloadDriveFile({ id: 'f2' });
 
     expect(revokeCalls).toEqual([]);
     vi.advanceTimersByTime(10_000);
@@ -125,7 +125,7 @@ describe('downloadDriveFile', () => {
   it('throws the API error message when the response reports an error', async () => {
     apiPostMock.mockResolvedValueOnce({ status: 'error', message: 'File not found.' });
 
-    await expect(downloadDriveFile({ fileId: 'missing' })).rejects.toThrow('File not found.');
+    await expect(downloadDriveFile({ id: 'missing' })).rejects.toThrow('File not found.');
     expect(createObjectURL).not.toHaveBeenCalled();
   });
 });

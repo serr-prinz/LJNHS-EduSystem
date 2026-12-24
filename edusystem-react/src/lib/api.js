@@ -1,7 +1,7 @@
 export const API_URL =
   'https://script.google.com/macros/s/AKfycbyHonmhUU4pj6_zFAH-HNtNtY_gu8tKEuSIgLzHV7QOfBqlyGu4zXihdIqnFooMsp0b/exec'
 
-const EXPIRY_RE = /session (token )?(expired|invalid)/i
+const EXPIRY_RE = /session (has )?(token )?(expired|invalid)|session is invalid/i
 export const SESSION_EXPIRED_MESSAGE = 'Your session has expired. Please sign in again.'
 
 let expiryHandler = null

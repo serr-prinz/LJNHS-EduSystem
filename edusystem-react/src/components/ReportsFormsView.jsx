@@ -55,7 +55,7 @@ export function ReportsFormsView() {
   }, []);
 
   async function handleDownload(file) {
-    setDownloadingId(file.fileId);
+    setDownloadingId(file.id);
     try {
       await downloadDriveFile(file);
       toast(`Downloading "${file.name}".`);
@@ -114,7 +114,7 @@ export function ReportsFormsView() {
               <tbody>
                 {files.map((file, i) => (
                   <tr
-                    key={file.fileId || `${file.name}-${i}`}
+                    key={file.id || `${file.name}-${i}`}
                     className="border-t border-black/5 dark:border-white/10"
                   >
                     <td className="py-2 pr-4">{String(file.name ?? '').trim() || 'Untitled'}</td>
@@ -126,10 +126,10 @@ export function ReportsFormsView() {
                     <td className="py-2 pr-4">
                       <GlassButton
                         size="sm"
-                        disabled={downloadingId === file.fileId}
+                        disabled={downloadingId === file.id}
                         onClick={() => handleDownload(file)}
                       >
-                        {downloadingId === file.fileId ? 'Downloading…' : 'Download'}
+                        {downloadingId === file.id ? 'Downloading…' : 'Download'}
                       </GlassButton>
                     </td>
                   </tr>

@@ -50,7 +50,7 @@ export function ProfileView({ user }) {
     apiPost({ action: 'recovery_contacts', token: localStorage.getItem('edusystem_token') ?? undefined })
       .then((data) => {
         if (cancelled) return;
-        setContacts(Array.isArray(data?.contacts) ? data.contacts : []);
+        setContacts(Array.isArray(data?.profiles) ? data.profiles : []);
         setContactsError('');
       })
       .catch((err) => {

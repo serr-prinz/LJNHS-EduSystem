@@ -47,6 +47,26 @@ describe('apiPost', () => {
     expect(handler).toHaveBeenCalledTimes(1)
   })
 
+  it.each([
+    'Your session has expired. Please sign in again.',
+    'Your session is invalid. Please sign in again.',
+  ])('on a 200 error envelope carrying the real backend message %j, triggers session expiry', async (realMessage) => {
+    const handler = vi.fn()
+    onSessionExpired(handler)
+
+    fetch.mockResolvedValue(
+      new Response(
+        JSON.stringify({ status: 'error', message: realMessage }),
+        { status: 200 },
+      ),
+    )
+
+    await expect(apiPost({ action: 'dashboard_updates', token: 't' })).rejects.toThrow(
+      'Your session has expired. Please sign in again.',
+    )
+    expect(handler).toHaveBeenCalledTimes(1)
+  })
+
   it('on a 200 response whose message matches session-expired, behaves the same as 401', async () => {
     const handler = vi.fn()
     onSessionExpired(handler)

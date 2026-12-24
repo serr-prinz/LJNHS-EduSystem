@@ -21,7 +21,7 @@ export async function downloadDriveFile(file) {
   const data = await apiPost({
     action: 'download_drive_file',
     token: localStorage.getItem('edusystem_token') ?? undefined,
-    fileId: file.fileId,
+    fileId: file.id,
   });
   if (data.status === 'error') {
     throw new Error(data.message || 'Download failed.');
@@ -32,7 +32,7 @@ export async function downloadDriveFile(file) {
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;
-  a.download = String(file.name ?? file.fileId ?? 'download');
+  a.download = String(file.name ?? file.id ?? 'download');
   document.body.appendChild(a);
   a.click();
   a.remove();

@@ -32,8 +32,9 @@ export function Shell({ user, onSignOut }) {
   }, [])
 
   useEffect(() => {
-    if (!isStudent) loadDirectory()
-  }, [isStudent, loadDirectory])
+    // Backend getStudentDirectory permits students; the student dashboard needs it too.
+    loadDirectory()
+  }, [loadDirectory])
 
   function showView(id) {
     if (isStudent && NAV_STUDENT_HIDDEN.includes(id)) {

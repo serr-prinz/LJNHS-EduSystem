@@ -8,7 +8,10 @@ export const LOGIN_FAILED_MESSAGE =
 
 export function parseTokenClaims(token) {
   try {
-    const payload = token.split('.')[1]
+    // Backend token shape: base64url(claims) + '.' + base64url(HMAC) — the claims are part 0.
+    const parts = token.split('.')
+    if (parts.length !== 2) return null
+    const payload = parts[0]
     const json = decodeURIComponent(
       escape(atob(payload.replace(/-/g, '+').replace(/_/g, '/'))),
     )

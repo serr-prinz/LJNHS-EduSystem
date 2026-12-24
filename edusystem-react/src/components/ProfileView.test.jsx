@@ -168,7 +168,7 @@ describe('ProfileView', () => {
       if (action === 'recovery_contacts') {
         return Promise.resolve({
           status: 'success',
-          contacts: [
+          profiles: [
             {
               category: 'Teacher',
               username: 'teachertee',
@@ -206,7 +206,7 @@ describe('ProfileView', () => {
       if (action === 'recovery_contacts') {
         return Promise.resolve({
           status: 'success',
-          contacts: [
+          profiles: [
             {
               category: 'Teacher',
               username: 'teachertee',

@@ -6,10 +6,10 @@ import { createRoot } from 'react-dom/client'
 const { ClassesView } = await import('./ClassesView.jsx')
 
 const SECTIONS = [
-  { gradeLevel: '7', sectionName: 'Sampaguita', adviserNames: ['Novero, Wel Cliff'], total: 40, male: 22, female: 18 },
-  { gradeLevel: '7', sectionName: 'Ilang-Ilang', adviserNames: [], total: 38, male: '20', female: '18' },
-  { gradeLevel: '10', sectionName: 'Narra', adviserNames: ['Adviser, Dana', 'Reyes, Carla'], total: 45, male: 25, female: 20 },
-  { sectionName: 'No Grade Sec', adviserNames: ['X'], total: 5, male: 3, female: 2 },
+  { gradeLevel: '7', sectionName: 'Sampaguita', adviserNames: ['Novero, Wel Cliff'], studentCount: 40, maleStudentCount: 22, femaleStudentCount: 18 },
+  { gradeLevel: '7', sectionName: 'Ilang-Ilang', adviserNames: [], studentCount: 38, maleStudentCount: '20', femaleStudentCount: '18' },
+  { gradeLevel: '10', sectionName: 'Narra', adviserNames: ['Adviser, Dana', 'Reyes, Carla'], studentCount: 45, maleStudentCount: 25, femaleStudentCount: 20 },
+  { sectionName: 'No Grade Sec', adviserNames: ['X'], studentCount: 5, maleStudentCount: 3, femaleStudentCount: 2 },
 ]
 
 let container

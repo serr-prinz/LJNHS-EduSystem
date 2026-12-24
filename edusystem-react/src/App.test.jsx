@@ -32,7 +32,8 @@ const makeToken = (claims) => {
       .replace(/\+/g, '-')
       .replace(/\//g, '_')
       .replace(/=+$/, '')
-  return `${b64({ alg: 'none' })}.${b64(claims)}.sig`
+  // Real backend shape: base64url(claims) + '.' + base64url(HMAC) — two parts, no JWT header.
+  return `${b64(claims)}.sig`
 }
 
 const FUTURE = Math.floor(Date.now() / 1000) + 3600
