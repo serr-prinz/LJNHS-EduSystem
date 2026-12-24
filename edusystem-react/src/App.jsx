@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
-import { restoreSession } from '@/lib/session'
+import { onSessionExpired, SESSION_EXPIRED_MESSAGE } from '@/lib/api'
+import { restoreSession, signOut } from '@/lib/session'
 import { applyPalette, applyTheme } from '@/lib/theme'
+import { toast } from '@/components/liquid-glass/glass-toast'
 import { AuthScreen } from '@/components/AuthScreen'
 import { Shell } from '@/components/Shell'
 
@@ -15,6 +17,16 @@ export default function App() {
     if (session) setUser(session.user)
     setBooted(true)
   }, [])
+
+  useEffect(
+    () =>
+      onSessionExpired(() => {
+        signOut()
+        setUser(null)
+        toast(SESSION_EXPIRED_MESSAGE)
+      }),
+    [],
+  )
 
   if (!booted) return null
 
